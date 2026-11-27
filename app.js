@@ -15,7 +15,7 @@ const auth = firebase.auth();
 // ========== АВТОЗАПОЛНЕНИЕ КОЛЛЕКЦИЙ ==========
 async function seedCollection(collectionName, startId, endId) {
   const snap = await db.collection(collectionName).limit(1).get();
-  if (!snap.empty) return; // уже заполнено — не трогаем
+  if (!snap.empty) return;
 
   console.log(`Заполняю ${collectionName}: ${startId}–${endId}`);
   const batch = db.batch();
@@ -24,6 +24,7 @@ async function seedCollection(collectionName, startId, endId) {
     batch.set(docRef, {
       modelId: String(id),
       order: id,
+      name: (collectionName === 'cars' ? 'Машина ' : 'Скин ') + id,
       category: 'Гражданский',
       photoUrl: '',
       file1Url: '',
@@ -54,9 +55,8 @@ auth.onAuthStateChanged(async user => {
     document.getElementById('sidebar').classList.add('open');
     document.getElementById('mainContent').classList.add('sidebar-open');
 
-    // Автозаполнение при первом входе
-    await seedCollection('cars', 400, 611);   // 212 машин
-    await seedCollection('skins', 1, 311);    // 311 скинов
+    await seedCollection('cars', 400, 611);
+    await seedCollection('skins', 1, 311);
 
     switchSection('cars');
   } else {
@@ -127,6 +127,7 @@ async function renderSection(name) {
 
       html += `<div class="cell">
         <strong style="font-size:14px;">${d.modelId || '—'}</strong>
+        <div style="font-size:10px;color:#bbb;line-height:1.2;">${d.name || ''}</div>
         ${catBadge}
         <button onclick="openEdit('${name}','${docId}')">ИЗМЕНИТЬ</button>
         <div style="display:flex;flex-wrap:wrap;gap:2px;justify-content:center;">${badges}</div>
@@ -201,6 +202,8 @@ async function openEdit(collection, docId) {
   if (collection === 'cars' || collection === 'skins') {
     title.textContent = (collection === 'cars' ? 'Машина' : 'Скин') + ' — ' + (ex.modelId || 'новая');
     fields.innerHTML = `
+      <label>Название</label>
+      <input id="m_name" value="${ex.name || ''}">
       <label>ID модели (3 цифры)</label>
       <input id="m_modelId" maxlength="3" value="${ex.modelId || ''}">
       <label>Категория</label>
@@ -263,6 +266,7 @@ async function saveModal() {
     data = {
       modelId,
       order: parseInt(modelId),
+      name: document.getElementById('m_name').value.trim(),
       category: document.getElementById('m_category').value,
       photoUrl: document.getElementById('m_photoUrl').value.trim(),
       file1Url: document.getElementById('m_file1Url').value.trim(),
