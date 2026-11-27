@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CR:MP Admin Panel</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="loginScreen">
+  <div class="login-box">
+    <h2>CR:MP Admin</h2>
+    <input id="loginEmail" type="email" placeholder="Email" value="admin@crmp.local">
+    <input id="loginPass" type="password" placeholder="Пароль">
+    <button onclick="doLogin()">Войти</button>
+    <p id="loginError" class="error"></p>
+  </div>
+</div>
+
+<div id="panel" style="display:none;">
+  <div id="mainContent">
+    <h1 id="sectionTitle">Выбери раздел</h1>
+    <div id="sectionBody"></div>
+  </div>
+  <div id="sidebar">
+    <h2>Меню</h2>
+    <button class="nav-btn" data-section="cars" onclick="switchSection('cars')">ID Машин</button>
+    <button class="nav-btn" data-section="skins" onclick="switchSection('skins')">ID Скинов</button>
+    <button class="nav-btn" data-section="archive" onclick="switchSection('archive')">Архив</button>
+    <button class="nav-btn" data-section="checklist" onclick="switchSection('checklist')">Чек-лист</button>
+    <button class="nav-btn" data-section="updates" onclick="switchSection('updates')">Обновления</button>
+  </div>
+  <button id="toggleBtn" onclick="toggleSidebar()">☰</button>
+</div>
+
+<div id="modalOverlay">
+  <div id="modalBox">
+    <h3 id="modalTitle">Редактирование</h3>
+    <div id="modalFields"></div>
+    <div class="modal-actions">
+      <button class="save-btn" onclick="saveModal()">Сохранить</button>
+      <button class="cancel-btn" onclick="closeModal()">Отмена</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-auth-compat.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
