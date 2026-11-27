@@ -12,6 +12,27 @@ firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
 const auth = firebase.auth();
 
+// ========== АВТОЗАПОЛНЕНИЕ КОЛЛЕКЦИЙ ==========
+async function seedCollection(collectionName, startId, endId) {
+  const snap = await db.collection(collectionName).limit(1).get();
+  if (!snap.empty) return; // уже заполнено — не трогаем
+
+  console.log(`Заполняю ${collectionName}: ${startId}–${endId}`);
+  const batch = db.batch();
+  for (let id = startId; id <= endId; id++) {
+    const docRef = db.collection(collectionName).doc(`${collectionName}_${id}`);
+    batch.set(docRef, {
+      modelId: String(id),
+      category: 'Гражданский',
+      photoUrl: '',
+      file1Url: '',
+      file2Url: ''
+    });
+  }
+  await batch.commit();
+  console.log(`${collectionName} заполнено`);
+}
+
 // ========== АВТОРИЗАЦИЯ ==========
 async function doLogin() {
   const email = document.getElementById('loginEmail').value.trim();
@@ -25,12 +46,17 @@ async function doLogin() {
   }
 }
 
-auth.onAuthStateChanged(user => {
+auth.onAuthStateChanged(async user => {
   if (user) {
     document.getElementById('loginScreen').style.display = 'none';
     document.getElementById('panel').style.display = 'block';
     document.getElementById('sidebar').classList.add('open');
     document.getElementById('mainContent').classList.add('sidebar-open');
+
+    // Автозаполнение при первом входе
+    await seedCollection('cars', 400, 611);   // 212 машин
+    await seedCollection('skins', 1, 311);    // 311 скинов
+
     switchSection('cars');
   } else {
     document.getElementById('loginScreen').style.display = 'flex';
@@ -81,8 +107,8 @@ async function renderSection(name) {
   body.innerHTML = '<p>Загрузка...</p>';
 
   if (name === 'cars' || name === 'skins') {
-    const total = name === 'cars' ? 215 : 465; // 5×43 / 5×93
-    const snap = await db.collection(name).orderBy('__name__').get();
+    const total = name === 'cars' ? 212 : 311;
+    const snap = await db.collection(name).orderBy('modelId').get();
     const docs = snap.docs;
     let html = '<div class="grid-table">';
     for (let i = 0; i < total; i++) {
