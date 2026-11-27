@@ -23,6 +23,7 @@ async function seedCollection(collectionName, startId, endId) {
     const docRef = db.collection(collectionName).doc(`${collectionName}_${id}`);
     batch.set(docRef, {
       modelId: String(id),
+      order: id,
       category: 'Гражданский',
       photoUrl: '',
       file1Url: '',
@@ -108,7 +109,7 @@ async function renderSection(name) {
 
   if (name === 'cars' || name === 'skins') {
     const total = name === 'cars' ? 212 : 311;
-    const snap = await db.collection(name).orderBy('modelId').get();
+    const snap = await db.collection(name).orderBy('order').get();
     const docs = snap.docs;
     let html = '<div class="grid-table">';
     for (let i = 0; i < total; i++) {
@@ -261,6 +262,7 @@ async function saveModal() {
     if (!/^\d{3}$/.test(modelId)) { alert('ID модели должен быть из 3 цифр'); return; }
     data = {
       modelId,
+      order: parseInt(modelId),
       category: document.getElementById('m_category').value,
       photoUrl: document.getElementById('m_photoUrl').value.trim(),
       file1Url: document.getElementById('m_file1Url').value.trim(),
