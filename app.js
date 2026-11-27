@@ -45,6 +45,11 @@ function toggleSidebar() {
 }
 
 const CATEGORIES = ['УМВД','ГИБДД','ФСБ','ВП','СМП','Армия','МЧС','Пра-во','ОПГ','Гражданский','Рабочий'];
+const CATEGORY_COLORS = {
+  'УМВД':'#1e3a8a', 'ГИБДД':'#2563eb', 'ФСБ':'#0f766e', 'ВП':'#4b5563',
+  'СМП':'#dc2626', 'Армия':'#4d7c0f', 'МЧС':'#ea580c', 'Пра-во':'#7c3aed',
+  'ОПГ':'#7f1d1d', 'Гражданский':'#6b7280', 'Рабочий':'#a16207'
+};
 const STATUSES = ['ГОТОВО','НА ВЫПОЛНЕНИИ','НЕ ГОТОВО','УДАЛЕНО','ОТКАЗАНО','ОДОБРЕНО','ТЕХ.РАБОТЫ'];
 
 function switchSection(name) {
@@ -76,7 +81,7 @@ async function renderSection(name) {
   body.innerHTML = '<p>Загрузка...</p>';
 
   if (name === 'cars' || name === 'skins') {
-    const total = name === 'cars' ? 215 : 465;
+    const total = name === 'cars' ? 215 : 465; // 5×43 / 5×93
     const snap = await db.collection(name).orderBy('__name__').get();
     const docs = snap.docs;
     let html = '<div class="grid-table">';
@@ -87,8 +92,15 @@ async function renderSection(name) {
       let badges = '';
       links.forEach((url, idx) => { badges += linkBadge(url, idx === 0 ? 'Фото' : 'Файл ' + idx); });
       const docId = doc ? doc.id : `cell_${i}`;
+
+      const catColor = CATEGORY_COLORS[d.category] || '#555';
+      const catBadge = d.category
+        ? `<span style="display:inline-block;padding:2px 6px;border-radius:4px;background:${catColor};color:#fff;font-size:9px;font-weight:600;">${d.category}</span>`
+        : '';
+
       html += `<div class="cell">
-        <strong>${d.modelId || '—'}</strong>
+        <strong style="font-size:14px;">${d.modelId || '—'}</strong>
+        ${catBadge}
         <button onclick="openEdit('${name}','${docId}')">ИЗМЕНИТЬ</button>
         <div style="display:flex;flex-wrap:wrap;gap:2px;justify-content:center;">${badges}</div>
       </div>`;
@@ -162,8 +174,8 @@ async function openEdit(collection, docId) {
   if (collection === 'cars' || collection === 'skins') {
     title.textContent = (collection === 'cars' ? 'Машина' : 'Скин') + ' — ' + (ex.modelId || 'новая');
     fields.innerHTML = `
-      <label>ID модели (4 цифры)</label>
-      <input id="m_modelId" maxlength="4" value="${ex.modelId || ''}">
+      <label>ID модели (3 цифры)</label>
+      <input id="m_modelId" maxlength="3" value="${ex.modelId || ''}">
       <label>Категория</label>
       <select id="m_category">${CATEGORIES.map(c => `<option ${ex.category===c?'selected':''}>${c}</option>`).join('')}</select>
       <label>Ссылка на фото (ВК / TG / ЯД)</label>
@@ -220,7 +232,7 @@ async function saveModal() {
 
   if (collection === 'cars' || collection === 'skins') {
     const modelId = document.getElementById('m_modelId').value.trim();
-    if (!/^\d{4}$/.test(modelId)) { alert('ID модели должен быть из 4 цифр'); return; }
+    if (!/^\d{3}$/.test(modelId)) { alert('ID модели должен быть из 3 цифр'); return; }
     data = {
       modelId,
       category: document.getElementById('m_category').value,
